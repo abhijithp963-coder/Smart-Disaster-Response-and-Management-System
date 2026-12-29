@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title">Emergencies by AI Priority</h6>
+        <canvas id="priorityChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title">Operation Status</h6>
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title">Shelter Occupancy</h6>
+        <canvas id="shelterChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Publish Real-Time Advisory</h5>
+        <form method="post">
+          <div class="mb-2">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Severity</label>
+            <select name="severity" class="form-select">
+              <option value="Info">Info</option>
+              <option value="Warning">Warning</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Message</label>
+            <textarea name="message" rows="3" class="form-control" required></textarea>
+          </div>
+          <button class="btn btn-dark w-100">Publish Update</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Published Advisories</h5>
+        {% for adv in advisories %}
+          <div class="border rounded p-2 mb-2 bg-white">
+            <div class="d-flex justify-content-between">
+              <strong>{{ adv.title }}</strong>
+              <span class="badge bg-warning text-dark">{{ adv.severity }}</span>
+            </div>
+            <div class="small text-muted">{{ adv.message }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+fetch("/api/stats")
+  .then((r) => r.json())
+  .then((stats) => {
+    new Chart(document.getElementById("priorityChart"), {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(stats.by_priority),
+        datasets: [{ data: Object.values(stats.by_priority) }]
+      }
+    });
+
+    new Chart(document.getElementById("statusChart"), {
+      type: "bar",
+      data: {
+        labels: Object.keys(stats.by_status),
+        datasets: [{ label: "Requests", data: Object.values(stats.by_status) }]
+      }
+    });
+
+    new Chart(document.getElementById("shelterChart"), {
+      type: "bar",
+      data: {
+        labels: stats.shelters.map((s) => s.name),
+        datasets: [
+          { label: "Occupancy", data: stats.shelters.map((s) => s.occupancy) },
+          { label: "Capacity", data: stats.shelters.map((s) => s.capacity) }
+        ]
+      }
+    });
+  });
+</script>
+{% endblock %}

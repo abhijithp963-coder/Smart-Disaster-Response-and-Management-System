@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  {% if current_user.role == 'admin' %}
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Add Shelter</h5>
+        <form method="post">
+          <div class="mb-2"><input type="text" name="name" class="form-control" placeholder="Shelter Name" required></div>
+          <div class="mb-2"><input type="text" name="location" class="form-control" placeholder="Location" required></div>
+          <div class="row g-2 mb-2">
+            <div class="col"><input type="number" step="any" name="latitude" class="form-control" value="9.5916" required></div>
+            <div class="col"><input type="number" step="any" name="longitude" class="form-control" value="76.5222" required></div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col"><input type="number" name="capacity" class="form-control" placeholder="Capacity" value="200" required></div>
+            <div class="col"><input type="number" name="occupancy" class="form-control" placeholder="Occupancy" value="0" required></div>
+          </div>
+          <button class="btn btn-primary w-100">Add Shelter</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Add Relief Resource</h6>
+        <form method="post" action="{{ url_for('add_resource') }}">
+          <div class="mb-2">
+            <select name="shelter_id" class="form-select" required>
+              {% for s in shelters %}
+                <option value="{{ s.shelter_id }}">{{ s.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2"><input type="text" name="item" class="form-control" placeholder="Item (e.g., Water Kits)" required></div>
+          <div class="mb-3"><input type="number" name="quantity" class="form-control" min="1" placeholder="Quantity" required></div>
+          <button class="btn btn-success w-100">Add Resource</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="{{ 'col-lg-8' if current_user.role == 'admin' else 'col-12' }}">
+    {% for s in shelters %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <h5 class="mb-0">{{ s.name }}</h5>
+              <small class="text-muted">{{ s.location }}</small>
+            </div>
+            <span class="badge bg-primary">{{ s.occupancy }} / {{ s.capacity }} occupied</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr><th>Item</th><th>Total</th><th>Allocated</th><th>Remaining</th>{% if current_user.role in ('admin', 'rescue') %}<th>Allocate</th>{% endif %}</tr>
+              </thead>
+              <tbody>
+                {% for r in s.resources %}
+                  <tr>
+                    <td>{{ r.item }}</td>
+                    <td>{{ r.quantity }}</td>
+                    <td>{{ r.allocated }}</td>
+                    <td>{{ r.quantity - r.allocated }}</td>
+                    {% if current_user.role in ('admin', 'rescue') %}
+                      <td>
+                        <form method="post" action="{{ url_for('allocate_resource', res_id=r.resource_id) }}" class="d-flex gap-1">
+                          <input type="number" name="amount" class="form-control form-control-sm" min="1" max="{{ r.quantity - r.allocated }}" style="width:85px" required>
+                          <button class="btn btn-sm btn-outline-success">Allocate</button>
+                        </form>
+                      </td>
+                    {% endif %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Register / Update Skills</h5>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Skills & Capabilities</label>
+            <input type="text" name="skills" class="form-control" placeholder="First Aid, Boat Rescue, Logistics" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Save Volunteer Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Registered Volunteers</h5>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr><th>Name</th><th>Skills</th><th>Availability</th><th>Activity</th>{% if current_user.role == 'admin' %}<th>Assign</th>{% endif %}</tr>
+            </thead>
+            <tbody>
+              {% for v in volunteers %}
+                <tr>
+                  <td>{{ v.user.name }}</td>
+                  <td>{{ v.skills }}</td>
+                  <td>{{ v.availability }}</td>
+                  <td>{{ v.assigned_activity or '-' }}</td>
+                  {% if current_user.role == 'admin' %}
+                    <td>
+                      <form method="post" action="{{ url_for('assign_volunteer', vol_id=v.volunteer_id) }}" class="d-flex gap-1">
+                        <input type="text" name="assigned_activity" class="form-control form-control-sm" value="{{ v.assigned_activity or '' }}" placeholder="Activity">
+                        <select name="availability" class="form-select form-select-sm">
+                          <option value="Available" {% if v.availability == 'Available' %}selected{% endif %}>Available</option>
+                          <option value="Assigned" {% if v.availability == 'Assigned' %}selected{% endif %}>Assigned</option>
+                        </select>
+                        <button class="btn btn-sm btn-success">Assign</button>
+                      </form>
+                    </td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

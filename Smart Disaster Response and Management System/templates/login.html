@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="mb-3">Login</h4>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+        <hr>
+        <div class="small text-muted">
+          Demo accounts (after <code>python seed.py</code>):<br>
+          Admin: <code>admin@disaster.org</code> / <code>Admin@123</code><br>
+          Rescue: <code>rescue@disaster.org</code> / <code>Rescue@123</code><br>
+          Volunteer: <code>volunteer@disaster.org</code> / <code>Vol@123</code><br>
+          Citizen: <code>citizen@disaster.org</code> / <code>Citizen@123</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

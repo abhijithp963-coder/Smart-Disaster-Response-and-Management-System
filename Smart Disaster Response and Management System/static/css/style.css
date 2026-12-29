@@ -1,0 +1,16 @@
+body {
+  background-color: #f4f6f9;
+}
+
+.card {
+  border: 0;
+  border-radius: 0.65rem;
+}
+
+.navbar-brand {
+  letter-spacing: 0.2px;
+}
+
+#map {
+  border: 1px solid #dee2e6;
+}

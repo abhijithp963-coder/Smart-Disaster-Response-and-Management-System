@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Report Missing Person</h5>
+        <form method="post">
+          <div class="mb-2"><input type="text" name="name" class="form-control" placeholder="Full Name" required></div>
+          <div class="mb-2"><input type="number" name="age" class="form-control" min="0" max="120" placeholder="Age" required></div>
+          <div class="mb-2"><input type="text" name="last_seen_location" class="form-control" placeholder="Last Seen Location" required></div>
+          <div class="mb-3"><input type="text" name="contact_info" class="form-control" placeholder="Family Contact Phone"></div>
+          <button class="btn btn-danger w-100">Submit Report</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Missing Persons Directory</h5>
+          <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search name or location">
+            <button class="btn btn-sm btn-primary">Search</button>
+          </form>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr><th>Name</th><th>Age</th><th>Last Seen</th><th>Contact</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              {% for p in persons %}
+                <tr>
+                  <td>{{ p.name }}</td>
+                  <td>{{ p.age }}</td>
+                  <td>{{ p.last_seen_location }}</td>
+                  <td>{{ p.contact_info or '-' }}</td>
+                  <td>
+                    <span class="badge bg-{{ 'success' if p.status == 'Found' else 'danger' }}">{{ p.status }}</span>
+                  </td>
+                  <td>
+                    {% if p.status != 'Found' %}
+                      <form method="post" action="{{ url_for('mark_found', person_id=p.person_id) }}">
+                        <button class="btn btn-sm btn-outline-success">Mark Found</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

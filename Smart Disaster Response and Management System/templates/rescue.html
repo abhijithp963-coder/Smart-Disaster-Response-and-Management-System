@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Assign Rescue Team</h5>
+        <form method="post" action="{{ url_for('create_assignment') }}">
+          <div class="mb-2">
+            <label class="form-label">Emergency Request</label>
+            <select name="request_id" class="form-select" required>
+              {% for e in emergencies %}
+                <option value="{{ e.request_id }}">
+                  #{{ e.request_id }} — {{ e.disaster_type }} ({{ e.ai_priority }}, {{ e.status }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Rescue Team</label>
+            <select name="team_id" class="form-select" required>
+              {% for t in teams %}
+                <option value="{{ t.team_id }}">{{ t.team_name }} ({{ t.status }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Initial Operation Status</label>
+            <select name="operation_status" class="form-select">
+              <option value="Assigned">Assigned</option>
+              <option value="En Route">En Route</option>
+              <option value="On Scene">On Scene</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Assign Team</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Rescue Teams Status</h6>
+        <ul class="list-group list-group-flush">
+          {% for t in teams %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ t.team_name }}</span>
+              <span class="badge bg-{{ 'success' if t.status == 'Available' else 'warning text-dark' }}">{{ t.status }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Active Assignments</h5>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>ID</th><th>Request</th><th>Team</th><th>Status</th><th>Update</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in assignments %}
+                <tr>
+                  <td>{{ a.assignment_id }}</td>
+                  <td>#{{ a.request_id }} ({{ a.emergency.disaster_type }})</td>
+                  <td>{{ a.team.team_name }}</td>
+                  <td><span class="badge bg-info text-dark">{{ a.operation_status }}</span></td>
+                  <td>
+                    <form method="post" action="{{ url_for('update_assignment_status', assignment_id=a.assignment_id) }}" class="d-flex gap-1">
+                      <select name="operation_status" class="form-select form-select-sm">
+                        {% for st in ['Assigned', 'En Route', 'On Scene', 'Completed'] %}
+                          <option value="{{ st }}" {% if a.operation_status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                      </select>
+                      <button class="btn btn-sm btn-outline-primary">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Emergency Resolution</h6>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr><th>ID</th><th>Type</th><th>Priority</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              {% for e in emergencies %}
+                <tr>
+                  <td>#{{ e.request_id }}</td>
+                  <td>{{ e.disaster_type }}</td>
+                  <td>{{ e.ai_priority }}</td>
+                  <td>{{ e.status }}</td>
+                  <td>
+                    {% if e.status != 'Resolved' %}
+                      <button class="btn btn-sm btn-success resolve-btn" data-id="{{ e.request_id }}">Resolve</button>
+                    {% else %}
+                      <span class="text-muted small">Resolved</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll(".resolve-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const id = btn.dataset.id;
+    const res = await fetch(`/api/emergencies/${id}/resolve`, { method: "POST" });
+    if (res.ok) window.location.reload();
+  });
+});
+</script>
+{% endblock %}

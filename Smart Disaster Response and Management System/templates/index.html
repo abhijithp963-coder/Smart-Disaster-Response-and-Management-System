@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Report Emergency (AI Priority)</h5>
+        <form id="emergencyForm" enctype="multipart/form-data">
+          <div class="mb-2">
+            <label class="form-label">Disaster Type</label>
+            <select name="disaster_type" class="form-select" required>
+              <option value="Flood">Flood</option>
+              <option value="Landslide">Landslide</option>
+              <option value="Fire">Fire</option>
+              <option value="Cyclone">Cyclone</option>
+              <option value="Building Collapse">Building Collapse</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">People Trapped</label>
+            <input type="number" name="people_trapped" class="form-control" min="0" value="0" required>
+          </div>
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="injuries_reported" id="injuriesCheck">
+            <label class="form-check-label" for="injuriesCheck">Injuries Reported</label>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col">
+              <label class="form-label">Latitude</label>
+              <input type="number" step="any" name="latitude" id="latInput" class="form-control" value="9.5916" required>
+            </div>
+            <div class="col">
+              <label class="form-label">Longitude</label>
+              <input type="number" step="any" name="longitude" id="lngInput" class="form-control" value="76.5222" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Optional Photo (JPG/PNG/WEBP)</label>
+            <input type="file" name="photo" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Submit (AI Priority)</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Live Weather & Advisories</h6>
+        <div id="weatherBox" class="small text-muted mb-2">Loading weather...</div>
+        {% for adv in advisories %}
+          <div class="alert alert-warning py-2 px-2 small mb-2">
+            <strong>{{ adv.title }}:</strong> {{ adv.message }}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div id="map" class="rounded shadow-sm mb-3" style="height: 430px;"></div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Recent Emergency Requests</h6>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle" id="emergencyTable">
+            <thead>
+              <tr>
+                <th>ID</th><th>Reporter</th><th>Type</th><th>Trapped</th><th>AI Priority</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in emergencies %}
+                <tr>
+                  <td>{{ e.request_id }}</td>
+                  <td>{{ e.reporter.name }}</td>
+                  <td>{{ e.disaster_type }}{% if e.is_sos %} <span class="badge bg-danger">SOS</span>{% endif %}</td>
+                  <td>{{ e.people_trapped }}</td>
+                  <td>
+                    <span class="badge bg-{{ 'danger' if e.ai_priority == 'High' else ('warning text-dark' if e.ai_priority == 'Medium' else 'secondary') }}">
+                      {{ e.ai_priority }}
+                    </span>
+                  </td>
+                  <td>{{ e.status }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
